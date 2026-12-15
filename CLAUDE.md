@@ -43,21 +43,26 @@ Das Repository ist öffentlich. Keine vollständigen Implementierungsdetails (Sc
 ### Checkliste vor jedem neuen `overrides`-Eintrag
 
 1. **Modulformat prüfen** – wechselt die gepatchte Version von CommonJS zu ESM?
+
    ```bash
    npm view <paket>@<version> type exports
    ```
+
    `type: "module"` bei einem Konsumenten, der per `require()` lädt, ist ein **stiller
    Runtime-Breaker**: `npm audit`, `tsc` und Jest laufen grün durch, die App bricht erst zur
    Laufzeit. Gegenprobe nach `npm install`:
+
    ```bash
    node -e "const m=require('<konsument>'); /* typischen Aufruf ausführen */"
    ```
 
 2. **Override so eng wie möglich scopen.** Nicht global pinnen, wenn nur ein Konsument betroffen
    ist – sonst werden unbeteiligte Pakete über Major-Grenzen gehoben:
+
    ```jsonc
    "overrides": { "plist": { "@xmldom/xmldom": "^0.9.12" } }
    ```
+
    Vorher prüfen, welche Konsumenten überhaupt in der Advisory-Range liegen (`npm ls <paket>`).
 
 3. **Lockfile gegenprüfen.** Ein `^`-Range garantiert keine gepatchte Version – das Lockfile kann
@@ -150,20 +155,21 @@ CareAction {
 
 ## AsyncStorage-Keys
 
-| Key | Inhalt |
-|-----|--------|
-| `smp-plants` | `Plant[]` |
-| `smp-language` | `'de' \| 'en'` |
-| `smp-theme` | `'light' \| 'dark' \| 'system'` |
-| `smp-carelog` | `CareAction[]` (seit Schema v2) |
-| `smp-schema-version` | `number` (aktuell: 5) |
-| `smp-reminders` | `ReminderSettings` (`{ enabled, time }`) |
+| Key                  | Inhalt                                   |
+| -------------------- | ---------------------------------------- |
+| `smp-plants`         | `Plant[]`                                |
+| `smp-language`       | `'de' \| 'en'`                           |
+| `smp-theme`          | `'light' \| 'dark' \| 'system'`          |
+| `smp-carelog`        | `CareAction[]` (seit Schema v2)          |
+| `smp-schema-version` | `number` (aktuell: 5)                    |
+| `smp-reminders`      | `ReminderSettings` (`{ enabled, time }`) |
 
 `smp-admin-pin` existiert nicht mehr (PIN-Funktion entfernt); `usePreferences` löscht den Altwert beim Start einmalig.
 
 ## Schema-Migration
 
 `PlantContext.runMigrations()` führt beim App-Start eine idempotente, schrittweise Migration durch (jeder Schritt hebt `smp-schema-version` einzeln an):
+
 - v1 → v2: bestehende `lastWatered`/`lastFertilized` werden als initiale CareLog-Einträge übernommen (IDs: `migration-water-{plantId}`, `migration-fertilize-{plantId}`, dedupliziert über vorhandene IDs)
 - v2 → v3: `photos: string[]` → `photos: PlantPhoto[]` (`{ uri, takenAt }`, `takenAt` = `plant.createdAt` als Fallback)
 - v3 → v4: neues optionales `room`-Feld, keine Datentransformation (fehlend = "Ohne Raum")
@@ -204,11 +210,11 @@ Hebel gegen eingehende Pflanzen (Reihenfolge der Umsetzung):
 
 ### Ad-hoc / Maintenance
 
-| Issue/PR | Thema | Status |
-|----------|-------|--------|
-| #52 | npm audit fix (uuid/js-yaml via `overrides`, kein SDK-Downgrade) | ✅ merged (PR #83) |
-| #77 | UI-Verbesserung / Micro-Animationen | ✅ merged (PR #82, #83) |
-| PR #181 | Admin-/PIN-Rückbau (`admin.tsx`, `PinGuard`, `smp-admin-pin`) | ✅ merged |
+| Issue/PR | Thema                                                            | Status                  |
+| -------- | ---------------------------------------------------------------- | ----------------------- |
+| #52      | npm audit fix (uuid/js-yaml via `overrides`, kein SDK-Downgrade) | ✅ merged (PR #83)      |
+| #77      | UI-Verbesserung / Micro-Animationen                              | ✅ merged (PR #82, #83) |
+| PR #181  | Admin-/PIN-Rückbau (`admin.tsx`, `PinGuard`, `smp-admin-pin`)    | ✅ merged               |
 
 ## Spätere Zusammenführung mit Pflanzkalender
 
@@ -218,6 +224,7 @@ Hebel gegen eingehende Pflanzen (Reihenfolge der Umsetzung):
 - CareLog-Einträge enthalten `plantId` als UUID → direkt portierbar
 
 <!-- GLOBAL POLICY:START -->
+
 ## [GLOBAL POLICY]
 
 > Automatisch synchronisiert aus project-templates (Issue #7). Nicht manuell editieren –
@@ -235,9 +242,11 @@ Hebel gegen eingehende Pflanzen (Reihenfolge der Umsetzung):
 
 ## [ANDROID BUILD – PFLICHTREGELN]
 
+- **Neue Node-Major-Version (#195):** Vor dem ersten Release-AAB auf einer neuen Node-Major-Version (z. B. Wechsel von `.nvmrc` 22 → 26) zuerst ein **Test-AAB** bauen – lokal, ohne Upload, auf dem Gerät installieren und durchklicken. Erst danach das reguläre Release-AAB.
 - **Git-Tag** nach jedem Play-Store-Upload setzen: `git tag vX.Y.Z && git push origin vX.Y.Z` – der Tag markiert den tatsächlich veröffentlichten Stand und dient als Changelog-Baseline für den nächsten Build
 - **EAS Local Build (DrawFromMemory):** Workingdir vor jedem Build leeren: `rm -rf ~/tmp/eas-build && mkdir -p ~/tmp/eas-build` – ein nicht-leeres Verzeichnis bricht den Build sofort ab
-- **Disk-Check vor EAS Build:** Skia-Libraries benötigen ~5–8 GB. Bei < 5 GB frei: `npm cache clean --force && rm -rf ~/.npm/_npx` (~13 GB, sicher löschbar)
+- **Disk-Check vor jedem Android-Build: mind. 20 GB frei**, sonst abbrechen. Der Gradle-Cache wird nach jedem Build geleert (siehe nächster Punkt), der Build lädt ~7 GB Abhängigkeiten neu und braucht zusätzlich Platz für native Builds (Skia/CMake, EAS-Arbeitskopie ~6 GB). 16 GB Start-Puffer reichten am 2026-12-15 nur knapp. Freigegeben ohne Rückfrage: `npm cache clean --force && rm -rf ~/.npm/_npx`; alles andere (Docker, `node_modules`, SDK-Teile) nur nach Rückfrage
+- **Build-Caches nach erfolgreichem Release-Build freigeben:** Releases kommen ca. 1×/Monat oder seltener – `~/.gradle/caches`, EAS-Arbeitskopie und generierte `android/`-/`build/`-Ordner nach Build + Archivierung löschen (`~/.gradle/wrapper`, Keystores, `aab-archive/` bleiben). Bei fehlgeschlagenem Build Caches behalten. Im Android-SDK nur die tatsächlich genutzte NDK-Version behalten (je ~2,4 GB). Ablauf: `build-android`-Skill, Schritt 11
 - **JAVA_HOME** für EAS/Expo-Builds explizit auf Android Studio JBR setzen: `export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`
 - **Gradle-Lock nach Absturz:** Bei "Cannot lock file hash cache"-Fehler Daemons stoppen: `pkill -f GradleDaemon`, dann Workingdir leeren und neu starten
 - **AAB-Archiv:** Gebaute Release-AABs in einem **gitignored** `aab-archive/`-Verzeichnis im Repo-Root ablegen (in `.gitignore` aufnehmen – AABs sind 3–110 MB und gehören nie in die Git-History). Benennung: `<Projekt>-vX.Y.Z-vc<versionCode>-YYYY-MM-DD.aab`. **Retention: max. 2 Dateien** (aktuelles Release + ein Vorgänger für schnelles Rollback); ältere AABs löschen. Der Git-Tag `vX.Y.Z` ist die eigentliche Release-Baseline – ältere AABs lassen sich daraus jederzeit neu bauen.
@@ -269,4 +278,5 @@ Hebel gegen eingehende Pflanzen (Reihenfolge der Umsetzung):
 - **Einheitliche Community-Dateien** (Issue #196): `CODE_OF_CONDUCT.md` und `CONTRIBUTING.md` liegen **zentral** in `S540d/.github` und gelten für alle Repos ohne eigene Datei — keine projekteigenen Kopien anlegen. `SECURITY.md` (Vorlage `automation-templates/SECURITY.md`) und `LICENSE` liegen je Repo. Lizenz-Standard ist **PolyForm Noncommercial 1.0.0** (`package.json`: `PolyForm-Noncommercial-1.0.0`); Drittinhalte mit eigener Lizenz separat ausweisen.
 - **Keine Issue-/PR-Templates** (`.github/ISSUE_TEMPLATE/`, `PULL_REQUEST_TEMPLATE*`): werden nicht genutzt und nicht angelegt. Checklisten gehören nach `docs/`, nicht nach `.github/ISSUE_TEMPLATE/`.
 - **Repo-Description** (GitHub-Einstellung) ist gesetzt und enthält **nur funktionale Hinweise für Anwender** (eine Zeile, kein Tech-Stack, keine Setup-/Clone-Hinweise).
+
 <!-- GLOBAL POLICY:END -->
