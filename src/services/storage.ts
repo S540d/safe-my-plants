@@ -5,6 +5,7 @@ import { Plant } from '../types/plant'
 const KEYS = {
   plants: 'smp-plants',
   legacyAdminPin: 'smp-admin-pin',
+  legacyStreak: 'smp-streak',
   language: 'smp-language',
   theme: 'smp-theme',
   careLog: 'smp-carelog',
@@ -60,10 +61,10 @@ export async function savePlants(plants: Plant[]): Promise<void> {
   await set(KEYS.plants, plants)
 }
 
-/** The admin PIN was removed; drop the value older installs may still hold. */
-export async function clearLegacyAdminPin(): Promise<void> {
+/** Admin PIN and daily streak were removed; drop the values older installs may still hold. */
+export async function clearLegacyKeys(): Promise<void> {
   try {
-    await AsyncStorage.removeItem(KEYS.legacyAdminPin)
+    await Promise.all([AsyncStorage.removeItem(KEYS.legacyAdminPin), AsyncStorage.removeItem(KEYS.legacyStreak)])
   } catch {
     // best effort – a leftover key is harmless
   }

@@ -37,7 +37,7 @@ implementation lives in `src/`.
 │   ├── contexts/PlantContext.tsx   # the app's core store
 │   ├── hooks/
 │   │   ├── useCareStatus.ts        #   traffic-light computation
-│   │   ├── useCareLog.ts, useStreak.ts, useOverdueCount.ts
+│   │   ├── useCareLog.ts, useOverdueCount.ts
 │   │   ├── useNotificationScheduler.ts
 │   │   └── usePreferences.ts, useThemeColors.ts
 │   ├── services/
@@ -105,7 +105,7 @@ writing screens.
 Plant detail → PlantContext.logCare()
   → careLog entry + plant.lastWatered / lastFertilized updated
   → storage.ts persists (AsyncStorage)
-  → useCareStatus recomputes → dashboard colour, overdue count, streak
+  → useCareStatus recomputes → dashboard colour, overdue count
   → useNotificationScheduler reschedules (Android)
 ```
 

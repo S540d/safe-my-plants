@@ -1,6 +1,6 @@
 import { getLocales } from 'expo-localization'
 import { useCallback, useEffect, useState } from 'react'
-import { clearLegacyAdminPin, getLanguage, getTheme, saveLanguage, saveTheme } from '../services/storage'
+import { clearLegacyKeys, getLanguage, getTheme, saveLanguage, saveTheme } from '../services/storage'
 import { Language } from '../i18n/translations'
 import { languageFromLocaleCode } from '../i18n/deviceLanguage'
 
@@ -55,7 +55,7 @@ export function usePreferences(): Preferences {
       }
       setLanguageState(sharedLanguage)
       setThemeState(sharedTheme)
-      clearLegacyAdminPin()
+      clearLegacyKeys()
       setIsLoaded(true)
     }
     load()

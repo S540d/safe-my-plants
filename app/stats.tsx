@@ -7,7 +7,6 @@ import { Fonts, Shadow, Typography } from '../src/constants/theme'
 import { useCareLog } from '../src/hooks/useCareLog'
 import { usePlants } from '../src/contexts/PlantContext'
 import { usePreferences } from '../src/hooks/usePreferences'
-import { useStreak } from '../src/hooks/useStreak'
 import { useThemeColors } from '../src/hooks/useThemeColors'
 import { t } from '../src/i18n/translations'
 
@@ -15,7 +14,6 @@ export default function StatsScreen() {
   const { language } = usePreferences()
   const router = useRouter()
   const colors = useThemeColors()
-  const { current, longest } = useStreak()
   const { getRecentActions } = useCareLog()
   const { plants } = usePlants()
 
@@ -52,16 +50,6 @@ export default function StatsScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <ScreenHeader title={t(language, 'stats_title')} onBack={() => router.back()} backLabel={t(language, 'back')} />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* Streak */}
-        <View style={[styles.streakCard, { backgroundColor: colors.gradientStart }, Shadow.card]}>
-          <Icon name="streak" size={36} color={colors.accent} />
-          <Text style={[styles.streakNumber, { color: colors.headerTitle }]}>{current}</Text>
-          <Text style={[styles.streakLabel, { color: colors.headerTitle }]}>{t(language, 'stats_streak_current')}</Text>
-          <Text style={[styles.streakRecord, { color: colors.gradientText }]}>
-            {t(language, 'stats_streak_longest')}: {longest} {t(language, 'stats_streak_days')}
-          </Text>
-        </View>
-
         {/* This month */}
         <Text style={[styles.sectionTitle, { color: colors.primary }]}>{t(language, 'stats_this_month')}</Text>
         <View style={styles.monthGrid}>
@@ -147,19 +135,6 @@ function HighlightCard({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scroll: { padding: 16, paddingTop: 20, paddingBottom: 40 },
-  streakCard: {
-    borderRadius: 20,
-    padding: 28,
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  streakNumber: {
-    fontSize: 64,
-    fontFamily: Fonts.displayBold,
-    lineHeight: 74,
-  },
-  streakLabel: { fontSize: 16, fontWeight: '600', marginTop: 4 },
-  streakRecord: { fontSize: 13, marginTop: 8 },
   sectionTitle: {
     ...Typography.sectionTitle,
     marginBottom: 12,
