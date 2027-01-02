@@ -38,6 +38,7 @@
     "husky": "^9.1.7",
     "jest": "~30.5.2",
     "prettier": "^3.10.1",
+    "react-test-renderer": "19.2.8",
     "typescript": "~7.0.2"
   },
   "overridesComment": [

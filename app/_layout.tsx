@@ -6,6 +6,7 @@ import { Stack, useRouter } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import React, { useEffect } from 'react'
+import { PlantLoadErrorGate } from '../src/components/PlantLoadErrorGate'
 import { PlantProvider } from '../src/contexts/PlantContext'
 
 const ONBOARDED_KEY = 'smp-onboarded'
@@ -51,7 +52,9 @@ export default function RootLayout() {
   return (
     <PlantProvider>
       <StatusBar style="light" />
-      <AppStack />
+      <PlantLoadErrorGate>
+        <AppStack />
+      </PlantLoadErrorGate>
     </PlantProvider>
   )
 }

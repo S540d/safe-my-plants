@@ -177,9 +177,15 @@ CareAction {
 - v3 → v4: neues optionales `room`-Feld, keine Datentransformation (fehlend = "Ohne Raum")
 - v4 → v5: Pflanzen ohne Foto bekommen das Template-`imageUrl` (per Namensabgleich mit `PLANT_TEMPLATES`) als erstes Foto nachgetragen
 
+## Speicherfehler: nie mit „leer" gleichsetzen (#237)
+
+- `getPlants`/`getCareLog` werfen bei Lesefehlern (`STORAGE_READ_FAILED`); unbrauchbarer Inhalt wird nach `<key>-backup` kopiert. Nur „nichts gespeichert" ergibt `[]`. Neue Nutzerdaten ebenso lesen, nicht über `get()` (schluckt Fehler, nur für Einstellungen).
+- `PlantContext` besitzt den Pflanzenbestand: Änderungen laufen über `change(...)` nacheinander auf dem aktuellen Stand, nie direkt `savePlants` aufrufen (auch nicht beim Import → `importPlants`). `PlantLoadErrorGate` blendet bei `loadError` die App aus.
+- `SCHEMA_VERSION` (`src/utils/plantMigration.ts`) gilt für Speicher **und** Backup-Export; bei neuen Schritten auch `parseBackup` prüfen.
+
 ## CareLog-Architektur
 
-- `src/services/storage.ts` → `addCareAction`, `getCareLog`, `saveCareLog`
+- `src/services/storage.ts` → `addCareAction`/`addCareActions` (serialisiert, dedupliziert nach ID), `getCareLog`
 - `src/hooks/useCareLog.ts` → React-Hook mit **module-level Subscriber-Pattern**: alle Instanzen bleiben via `notifyCareLogUpdate()` synchron
 - `PlantContext.markWatered/markFertilized` rufen `addCareAction` + `notifyCareLogUpdate()` auf
 - Neue externe Writes immer über `notifyCareLogUpdate()` abschließen
