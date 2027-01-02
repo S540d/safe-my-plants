@@ -40,8 +40,8 @@ Lege Pflanzen mit Fotos, Standort, Klima-Anforderungen und Pflegehinweisen an.
 Alles bleibt lokal auf deinem Gerät.
 
 📊 PFLEGE-VERLAUF & STATISTIK
-Jede Gieß- und Dünge-Aktion wird protokolliert. Behalte deine Serie („Streak")
-im Blick und sieh, wie zuverlässig du deine Pflanzen versorgst.
+Jede Gieß- und Dünge-Aktion wird protokolliert. So siehst du,
+wann du welche Pflanze zuletzt versorgt hast.
 
 🔔 ERINNERUNGEN
 Optionale, lokale Benachrichtigungen, wenn eine Pflanze dran ist.
@@ -78,8 +78,8 @@ Add plants with photos, location, climate requirements, and care tips.
 Everything stays local on your device.
 
 📊 CARE HISTORY & STATS
-Every watering and fertilizing action is logged. Keep track of your
-streak and see how reliably you care for your plants.
+Every watering and fertilizing action is logged. See when
+you last cared for each plant.
 
 🔔 REMINDERS
 Optional, local notifications when a plant is due.
