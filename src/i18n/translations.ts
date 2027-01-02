@@ -106,6 +106,15 @@ const translations = {
     settings_import_error: 'Ungültige Backup-Datei.',
     settings_import_error_version: 'Backup stammt von einer neueren App-Version. Bitte App aktualisieren.',
 
+    // Load error
+    load_error_title: 'Deine Pflanzen konnten nicht geladen werden',
+    load_error_read: 'Der Gerätespeicher war nicht lesbar. Es wurde nichts überschrieben.',
+    load_error_corrupted: 'Die gespeicherten Daten sind beschädigt. Es wurde nichts überschrieben.',
+    load_error_retry: 'Erneut versuchen',
+    load_error_reset: 'Mit Musterpflanzen neu starten',
+    load_error_reset_hint:
+      'Beim Neustart beginnt die App mit den Musterpflanzen. Danach kannst du in den Einstellungen ein Backup importieren.',
+
     // Symptom Guide
     symptom_guide_title: 'Problem-Ratgeber',
     symptom_guide_intro:
@@ -117,9 +126,6 @@ const translations = {
 
     // Stats Screen
     stats_title: 'Statistiken',
-    stats_streak_current: 'Tage in Folge',
-    stats_streak_longest: 'Rekord',
-    stats_streak_days: 'Tage',
     stats_this_month: 'Dieser Monat',
     stats_actions_water: 'Gegossen',
     stats_actions_fertilize: 'Gedüngt',
@@ -372,6 +378,14 @@ const translations = {
     settings_import_error: 'Invalid backup file.',
     settings_import_error_version: 'Backup was created with a newer app version. Please update the app.',
 
+    // Load error
+    load_error_title: 'Your plants could not be loaded',
+    load_error_read: 'The device storage could not be read. Nothing has been overwritten.',
+    load_error_corrupted: 'The stored data is damaged. Nothing has been overwritten.',
+    load_error_retry: 'Try again',
+    load_error_reset: 'Start over with sample plants',
+    load_error_reset_hint: 'Starting over shows the sample plants. You can then import a backup in the settings.',
+
     // Symptom Guide
     symptom_guide_title: 'Problem guide',
     symptom_guide_intro:
@@ -383,9 +397,6 @@ const translations = {
 
     // Stats Screen
     stats_title: 'Statistics',
-    stats_streak_current: 'days in a row',
-    stats_streak_longest: 'Record',
-    stats_streak_days: 'days',
     stats_this_month: 'This month',
     stats_actions_water: 'Watered',
     stats_actions_fertilize: 'Fertilized',

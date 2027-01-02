@@ -3,9 +3,10 @@ import * as FileSystem from 'expo-file-system/legacy'
 import * as Sharing from 'expo-sharing'
 import { CareAction } from '../types/careLog'
 import { Plant } from '../types/plant'
-import { getCareLog, getPlants, saveCareLog, savePlants } from './storage'
+import { normalizePhotos, SCHEMA_VERSION } from '../utils/plantMigration'
+import { getCareLog, getPlants } from './storage'
 
-const SCHEMA_VERSION = 2
+export { SCHEMA_VERSION }
 
 interface BackupPayload {
   smpSchemaVersion: number
@@ -34,12 +35,44 @@ export async function exportData(): Promise<void> {
   await Sharing.shareAsync(path, { mimeType: 'application/json', dialogTitle: 'Safe My Plants Backup' })
 }
 
-export interface ImportResult {
-  imported: number
-  skipped: number
+function isImportablePlant(value: unknown): value is Plant {
+  const p = value as Plant | null
+  return (
+    typeof p?.id === 'string' &&
+    typeof p.name === 'string' &&
+    Array.isArray(p.photos) &&
+    typeof p.careInfo === 'object' &&
+    p.careInfo !== null
+  )
 }
 
-export async function importData(): Promise<ImportResult> {
+/** Validates a backup file and brings its plants to the current schema. */
+export function parseBackup(raw: string): Pick<BackupPayload, 'plants' | 'careLog'> {
+  let payload: Partial<BackupPayload> | null
+  try {
+    payload = JSON.parse(raw) as Partial<BackupPayload> | null
+  } catch {
+    throw new Error('invalid_json')
+  }
+
+  if (!Array.isArray(payload?.plants) || !payload.plants.every(isImportablePlant)) {
+    throw new Error('invalid_format')
+  }
+  if (typeof payload.smpSchemaVersion !== 'number') {
+    throw new Error('invalid_format')
+  }
+  if (payload.smpSchemaVersion > SCHEMA_VERSION) {
+    throw new Error('unsupported_version')
+  }
+
+  return {
+    plants: payload.plants.map(normalizePhotos),
+    careLog: Array.isArray(payload.careLog) ? payload.careLog : [],
+  }
+}
+
+/** Lets the user pick a backup file. Saving is up to PlantContext, which owns the plants. */
+export async function pickBackup(): Promise<Pick<BackupPayload, 'plants' | 'careLog'>> {
   const result = await DocumentPicker.getDocumentAsync({
     type: 'application/json',
     copyToCacheDirectory: true,
@@ -49,46 +82,8 @@ export async function importData(): Promise<ImportResult> {
     throw new Error('cancelled')
   }
 
-  const fileUri = result.assets[0].uri
-  const raw = await FileSystem.readAsStringAsync(fileUri, {
+  const raw = await FileSystem.readAsStringAsync(result.assets[0].uri, {
     encoding: FileSystem.EncodingType.UTF8,
   })
-
-  let payload: BackupPayload
-  try {
-    payload = JSON.parse(raw) as BackupPayload
-  } catch {
-    throw new Error('invalid_json')
-  }
-
-  if (!payload.plants || !Array.isArray(payload.plants)) {
-    throw new Error('invalid_format')
-  }
-
-  if (typeof payload.smpSchemaVersion !== 'number' || !Number.isFinite(payload.smpSchemaVersion)) {
-    throw new Error('invalid_format')
-  }
-
-  if (payload.smpSchemaVersion > SCHEMA_VERSION) {
-    throw new Error('unsupported_version')
-  }
-
-  const existingPlants = await getPlants()
-  const existingIds = new Set(existingPlants.map((p) => p.id))
-
-  const newPlants = payload.plants.filter((p) => !existingIds.has(p.id))
-  const skipped = payload.plants.length - newPlants.length
-
-  await savePlants([...existingPlants, ...newPlants])
-
-  if (Array.isArray(payload.careLog) && payload.careLog.length > 0) {
-    const existingLog = await getCareLog()
-    const existingLogIds = new Set(existingLog.map((a) => a.id))
-    const newActions = payload.careLog.filter((a) => !existingLogIds.has(a.id))
-    if (newActions.length > 0) {
-      await saveCareLog([...newActions, ...existingLog])
-    }
-  }
-
-  return { imported: newPlants.length, skipped }
+  return parseBackup(raw)
 }

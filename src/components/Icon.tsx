@@ -48,7 +48,6 @@ const ICONS = {
   humidity: 'rainy-outline',
   disease: 'bug-outline',
   template: 'clipboard-outline',
-  streak: 'flame-outline',
   star: 'star-outline',
 } as const
 

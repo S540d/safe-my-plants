@@ -3,11 +3,30 @@
 // (Node >= 18, Netzwerkzugriff auf commons.wikimedia.org nötig).
 const fs = require('fs')
 const path = require('path')
+const { execFileSync } = require('child_process')
 
 const ROOT = path.join(__dirname, '..')
 const TEMPLATES = path.join(ROOT, 'src', 'constants', 'plantTemplates.ts')
 const OUT_FILE = path.join(ROOT, 'src', 'constants', 'photoCredits.ts')
 const API = 'https://commons.wikimedia.org/w/api.php'
+
+// Manuell belegte Angaben (#203) für Dateien, deren `extmetadata` keinen bzw. nur einen
+// maschinell umschriebenen Urheber liefert. Jeder Eintrag ist auf der Commons-Dateiseite
+// bzw. in deren Upload-Historie belegt (Stand 2026-11-28) – nichts geraten. Die Lizenz
+// kommt immer aus der API; überschrieben wird nur `author`.
+const AUTHOR_OVERRIDES = {
+  // Original-Upload 2005 von BotBln, signiert in der Beschreibung („[[User:BotBln]]");
+  // Version 2010 von Jaknouse nachbearbeitet („Sharpened, enhanced color").
+  'Nephrolepis_exaltata_indoor0705c.jpg': 'BotBln, bearbeitet von Jaknouse',
+  // Einziger Upload 2005 von Sansculotte, Beschreibung „eigene Aufnahme".
+  'Paprikapflanze.jpg': 'Sansculotte',
+  // Artist-Feld lautet „author is sannse." – nur der Name.
+  'Crassula_ovata_700.jpg': 'sannse',
+  // Collage aus zwei Commons-Fotos, erstellt von en:User:MidgleyDJ.
+  'Aloe_vera_flower_inset.png': 'MidgleyDJ (Collage aus Commons-Fotos)',
+  // Commons: {{Author assumed|Alberto Salguero}} + {{self|…}} vom Uploader Alberto Salguero.
+  'Senecio_rowleyanus.jpg': 'Alberto Salguero',
+}
 
 // Commons liefert Artist als HTML-Schnipsel; wir brauchen nur reinen Text.
 function stripHtml(html) {
@@ -49,7 +68,7 @@ async function main() {
   for (const page of data.query.pages) {
     const fileName = page.title.replace(/^File:/, '').replace(/ /g, '_')
     const meta = page.imageinfo?.[0]?.extmetadata
-    const author = meta?.Artist?.value ? stripHtml(meta.Artist.value) : ''
+    const author = AUTHOR_OVERRIDES[fileName] ?? (meta?.Artist?.value ? stripHtml(meta.Artist.value) : '')
     const license = meta?.LicenseShortName?.value ? stripHtml(meta.LicenseShortName.value) : ''
     if (author && license) credits[fileName] = { author, license }
     else missing.push(fileName)
@@ -68,6 +87,11 @@ async function main() {
     OUT_FILE,
     `${header}export const PHOTO_CREDITS: Record<string, PhotoCreditData> = {\n${entries}\n}\n`
   )
+
+  // Ausgabe liegt in src/ und fällt unter `npm run format:check` – direkt formatieren.
+  execFileSync(path.join(ROOT, 'node_modules', '.bin', 'prettier'), ['--write', OUT_FILE], {
+    stdio: 'ignore',
+  })
 
   console.log(`${Object.keys(credits).length} Nachweise geschrieben.`)
   if (missing.length) console.warn(`Ohne vollständige Angaben (bitte manuell prüfen):\n  ${missing.join('\n  ')}`)

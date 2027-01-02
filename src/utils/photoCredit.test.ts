@@ -18,9 +18,15 @@ describe('getPhotoCredit', () => {
     )
   })
 
-  it('resolves a credit for every template image', () => {
+  it('resolves a credit with author and license for every template image (#203)', () => {
     for (const template of PLANT_TEMPLATES) {
-      if (template.imageUrl) expect(getPhotoCredit(template.imageUrl)).toBeDefined()
+      if (!template.imageUrl) continue
+      const credit = getPhotoCredit(template.imageUrl)
+      expect({ file: credit?.fileName, author: credit?.author, license: credit?.license }).toEqual({
+        file: credit?.fileName,
+        author: expect.any(String),
+        license: expect.any(String),
+      })
     }
   })
 
