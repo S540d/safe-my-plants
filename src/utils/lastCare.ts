@@ -36,7 +36,7 @@ export function lastFertilizedFromChoice(choice: LastFertilizedChoice, now: Date
   return choice === 'unknown' ? undefined : daysAgo(now, FERTILIZED_DAYS_AGO[choice])
 }
 
-/** Nur „heute" ist ein echtes Ereignis – Schätzungen gehören nicht in CareLog, Statistik und Streak. */
+/** Nur „heute" ist ein echtes Ereignis – Schätzungen gehören nicht in CareLog und Statistik. */
 export function shouldLogCare(choice: LastWateredChoice | LastFertilizedChoice): boolean {
   return choice === 'today'
 }

@@ -81,7 +81,7 @@ app/               – Expo Router Screens: index, add-plant, manage-plants, sta
 src/
   components/      – PlantCard, QuickActionBar, ScreenHeader, Icon, HeaderMenu, TrafficLight, …
   contexts/        – PlantContext (CRUD + Persistenz + CareLog-Writes + Migrationen)
-  hooks/           – useCareStatus, usePreferences, useCareLog, useNotificationScheduler, useStreak, …
+  hooks/           – useCareStatus, usePreferences, useCareLog, useNotificationScheduler, …
   types/           – plant.ts, careLog.ts (CareAction, CareActionType)
   constants/       – plantTemplates.ts (~30 Templates), defaultPlants.ts (Musterpflanzen), theme.ts
   services/        – storage.ts (AsyncStorage-Wrapper), exportImport.ts
@@ -164,7 +164,9 @@ CareAction {
 | `smp-schema-version` | `number` (aktuell: 5)                    |
 | `smp-reminders`      | `ReminderSettings` (`{ enabled, time }`) |
 
-`smp-admin-pin` existiert nicht mehr (PIN-Funktion entfernt); `usePreferences` löscht den Altwert beim Start einmalig.
+`smp-admin-pin` (PIN-Funktion) und `smp-streak` (Tages-Streak) existieren nicht mehr; `usePreferences` löscht die Altwerte beim Start.
+
+**Keine Streaks oder Serien einbauen** (Entscheidung Issue #236): Sie belohnen tägliches Gießen und damit Übergießen.
 
 ## Schema-Migration
 
@@ -206,7 +208,7 @@ Hebel gegen eingehende Pflanzen (Reihenfolge der Umsetzung):
 1. **Fingertest** – „Erde noch feucht" verschiebt die Gießerinnerung (statt Rot = „jetzt gießen") → ✅ PR #180. Snooze wird bewusst **nicht** im CareLog protokolliert.
 2. **Pflegedaten der Templates gegen Quellen prüfen** (v. a. Gießintervalle) → Issue #184, offen.
 3. **Problem-Ratgeber nach Symptom** (gelbe Blätter, braune Spitzen, Schimmel, …), unabhängig vom pro-Pflanze-Feld `diseases` → ✅ PR #183 (`app/symptom-guide.tsx`, Inhalte in `src/constants/symptomGuide.ts`, Link auch in der Pflanzen-Detailansicht).
-4. Zurückgestellt: Statistik/Streaks ausbauen, weitere Animationen, Onboarding-Ausbau.
+4. Zurückgestellt: Statistik ausbauen (ohne Streaks, siehe AsyncStorage-Keys), weitere Animationen, Onboarding-Ausbau.
 
 ### Ad-hoc / Maintenance
 
