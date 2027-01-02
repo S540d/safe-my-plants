@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
-    "@expo-google-fonts/fraunces": "^0.4.1",
+    "@expo-google-fonts/fraunces": "^0.4.3",
     "@expo/cli": "^57.0.20",
     "@expo/metro-runtime": "~57.0.13",
     "@expo/vector-icons": "^15.1.1",
@@ -37,9 +37,9 @@
     "@types/react": "~19.2.18",
     "husky": "^9.1.7",
     "jest": "~30.5.2",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "react-test-renderer": "19.2.8",
-    "typescript": "~7.0.2"
+    "typescript": "~7.1.2"
   },
   "overridesComment": [
     "Siehe CLAUDE.md -> Dependency-Pflege: Overrides eng scopen, Modulformat pruefen.",
