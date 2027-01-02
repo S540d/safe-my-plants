@@ -74,7 +74,7 @@ export function useStreak() {
   }, [])
 
   useEffect(() => {
-    refresh()
+    refresh().catch((error) => console.error('Updating streak failed:', error))
   }, [refresh])
 
   return { ...streak, refresh }

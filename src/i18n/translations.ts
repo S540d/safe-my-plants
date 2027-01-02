@@ -106,6 +106,15 @@ const translations = {
     settings_import_error: 'Ungültige Backup-Datei.',
     settings_import_error_version: 'Backup stammt von einer neueren App-Version. Bitte App aktualisieren.',
 
+    // Load error
+    load_error_title: 'Deine Pflanzen konnten nicht geladen werden',
+    load_error_read: 'Der Gerätespeicher war nicht lesbar. Es wurde nichts überschrieben.',
+    load_error_corrupted: 'Die gespeicherten Daten sind beschädigt. Es wurde nichts überschrieben.',
+    load_error_retry: 'Erneut versuchen',
+    load_error_reset: 'Mit Musterpflanzen neu starten',
+    load_error_reset_hint:
+      'Beim Neustart beginnt die App mit den Musterpflanzen. Danach kannst du in den Einstellungen ein Backup importieren.',
+
     // Symptom Guide
     symptom_guide_title: 'Problem-Ratgeber',
     symptom_guide_intro:
@@ -371,6 +380,14 @@ const translations = {
     settings_import_confirm: 'Existing data will be supplemented, not replaced.',
     settings_import_error: 'Invalid backup file.',
     settings_import_error_version: 'Backup was created with a newer app version. Please update the app.',
+
+    // Load error
+    load_error_title: 'Your plants could not be loaded',
+    load_error_read: 'The device storage could not be read. Nothing has been overwritten.',
+    load_error_corrupted: 'The stored data is damaged. Nothing has been overwritten.',
+    load_error_retry: 'Try again',
+    load_error_reset: 'Start over with sample plants',
+    load_error_reset_hint: 'Starting over shows the sample plants. You can then import a backup in the settings.',
 
     // Symptom Guide
     symptom_guide_title: 'Problem guide',

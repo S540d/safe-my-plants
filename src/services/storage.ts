@@ -21,12 +21,39 @@ async function get<T>(key: string): Promise<T | null> {
   }
 }
 
+/**
+ * Reads user data that must never be lost: a storage failure throws instead of looking
+ * like "nothing stored", otherwise the caller would overwrite it (#237).
+ */
+async function readRaw(key: string): Promise<string | null> {
+  try {
+    return await AsyncStorage.getItem(key)
+  } catch (error) {
+    throw new Error('STORAGE_READ_FAILED', { cause: error })
+  }
+}
+
+/** Parses a stored list; unusable content is copied to `<key>-backup` and throws. */
+async function getList<T>(key: string): Promise<T[]> {
+  const raw = await readRaw(key)
+  if (!raw) return []
+  let parsed: unknown = null
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    // handled below like any other unusable content
+  }
+  if (Array.isArray(parsed)) return parsed as T[]
+  await AsyncStorage.setItem(`${key}-backup`, raw)
+  throw new Error('STORAGE_CORRUPTED')
+}
+
 async function set<T>(key: string, value: T): Promise<void> {
   await AsyncStorage.setItem(key, JSON.stringify(value))
 }
 
 export async function getPlants(): Promise<Plant[]> {
-  return (await get<Plant[]>(KEYS.plants)) ?? []
+  return getList<Plant>(KEYS.plants)
 }
 
 export async function savePlants(plants: Plant[]): Promise<void> {
@@ -58,21 +85,37 @@ export async function saveTheme(theme: 'light' | 'dark' | 'system'): Promise<voi
   await set(KEYS.theme, theme)
 }
 
+/** A corrupt log is backed up and starts over: it is history only, the plants stay usable. */
 export async function getCareLog(): Promise<CareAction[]> {
-  return (await get<CareAction[]>(KEYS.careLog)) ?? []
+  try {
+    return await getList<CareAction>(KEYS.careLog)
+  } catch (error) {
+    if ((error as Error).message === 'STORAGE_CORRUPTED') return []
+    throw error
+  }
 }
 
-export async function saveCareLog(actions: CareAction[]): Promise<void> {
-  await set(KEYS.careLog, actions)
+let careLogQueue: Promise<unknown> = Promise.resolve()
+
+/** Adds actions the log does not contain yet. Runs one at a time so no entry gets lost. */
+export function addCareActions(actions: CareAction[]): Promise<void> {
+  const run = careLogQueue.then(async () => {
+    const existing = await getCareLog()
+    const existingIds = new Set(existing.map((a) => a.id))
+    const added = actions.filter((a) => !existingIds.has(a.id))
+    if (added.length > 0) await set(KEYS.careLog, [...added, ...existing])
+  })
+  careLogQueue = run.catch(() => {})
+  return run
 }
 
-export async function addCareAction(action: CareAction): Promise<void> {
-  const existing = await getCareLog()
-  await set(KEYS.careLog, [action, ...existing])
+export function addCareAction(action: CareAction): Promise<void> {
+  return addCareActions([action])
 }
 
 export async function getSchemaVersion(): Promise<number> {
-  return (await get<number>(KEYS.schemaVersion)) ?? 1
+  const version = Number(await readRaw(KEYS.schemaVersion))
+  return version >= 1 ? version : 1
 }
 
 export async function saveSchemaVersion(version: number): Promise<void> {

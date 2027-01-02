@@ -6,6 +6,7 @@ import { Icon } from '../src/components/Icon'
 import { ScreenHeader } from '../src/components/ScreenHeader'
 import { PLANT_TEMPLATES } from '../src/constants/plantTemplates'
 import { Shadow, Typography } from '../src/constants/theme'
+import { usePlants } from '../src/contexts/PlantContext'
 import { usePreferences } from '../src/hooks/usePreferences'
 import { useThemeColors } from '../src/hooks/useThemeColors'
 import {
@@ -16,7 +17,7 @@ import {
   saveReminderSettings,
   scheduleDaily,
 } from '../src/hooks/useNotificationScheduler'
-import { exportData, importData } from '../src/services/exportImport'
+import { exportData, pickBackup } from '../src/services/exportImport'
 import { t } from '../src/i18n/translations'
 import { formatPhotoCredit, getPhotoCredit } from '../src/utils/photoCredit'
 
@@ -29,6 +30,7 @@ const TEMPLATE_CREDITS = PLANT_TEMPLATES.flatMap((tpl) => {
 
 export default function SettingsScreen() {
   const { language, theme, setLanguage, setTheme } = usePreferences()
+  const { importPlants } = usePlants()
   const colors = useThemeColors()
   const router = useRouter()
   const canGoBack = router.canGoBack()
@@ -96,7 +98,9 @@ export default function SettingsScreen() {
         text: lang === 'de' ? 'Importieren' : 'Import',
         onPress: async () => {
           try {
-            const { imported, skipped } = await importData()
+            const backup = await pickBackup()
+            const imported = await importPlants(backup.plants, backup.careLog)
+            const skipped = backup.plants.length - imported
             const lines = [t(lang, 'settings_import_success', { n: imported })]
             if (skipped > 0) lines.push(t(lang, 'settings_import_skipped', { n: skipped }))
             Alert.alert('', lines.join('\n'))

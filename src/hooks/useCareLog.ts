@@ -19,7 +19,11 @@ export function useCareLog() {
   const [actions, setActions] = useState<CareAction[]>([])
 
   useEffect(() => {
-    const reload = () => getCareLog().then(setActions)
+    // On a read failure keep what is shown; nothing is written here.
+    const reload = () =>
+      getCareLog()
+        .then(setActions)
+        .catch((error) => console.error('Loading care log failed:', error))
     reload()
     listeners.add(reload)
     return () => {
