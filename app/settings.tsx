@@ -1,3 +1,4 @@
+import Constants from 'expo-constants'
 import { useRouter } from 'expo-router'
 import React, { useEffect, useState } from 'react'
 import { Alert, Linking, SafeAreaView, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
@@ -242,7 +243,7 @@ export default function SettingsScreen() {
         </Text>
         <View style={[styles.aboutCard, { backgroundColor: colors.surface }, Shadow.cardSm]}>
           <Text style={[styles.aboutTitle, { color: colors.primary }]}>Safe My Plants</Text>
-          <Text style={[styles.aboutVersion, { color: colors.accent }]}>Version 1.0.0</Text>
+          <Text style={[styles.aboutVersion, { color: colors.accent }]}>Version {Constants.expoConfig?.version}</Text>
           <Text style={[styles.aboutText, { color: colors.text }]}>
             {lang === 'de'
               ? 'Verwalte deine Topfpflanzen, behalte Pflege-Termine im Blick und erkenne Krankheiten frühzeitig.'

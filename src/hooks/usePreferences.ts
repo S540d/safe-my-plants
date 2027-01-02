@@ -1,5 +1,6 @@
 import { getLocales } from 'expo-localization'
 import { useCallback, useEffect, useState } from 'react'
+import { Platform } from 'react-native'
 import { clearLegacyKeys, getLanguage, getTheme, saveLanguage, saveTheme } from '../services/storage'
 import { Language } from '../i18n/translations'
 import { languageFromLocaleCode } from '../i18n/deviceLanguage'
@@ -18,6 +19,12 @@ function getDeviceLanguage(): Language {
   return languageFromLocaleCode(getLocales()[0]?.languageCode)
 }
 
+// Web pages are prerendered without knowing the visitor's language. The first render has to
+// match that HTML (React error #418); the real language follows in the load effect.
+function getInitialLanguage(): Language {
+  return Platform.OS === 'web' ? 'en' : getDeviceLanguage()
+}
+
 // Module-level subscribers so every usePreferences instance stays in sync
 // when language/theme changes in one screen (e.g. settings).
 type PreferenceListener = (lang: Language, th: ThemeMode) => void
@@ -31,7 +38,7 @@ function notifyPreferenceListeners() {
 }
 
 export function usePreferences(): Preferences {
-  const [language, setLanguageState] = useState<Language>(sharedLanguage ?? getDeviceLanguage())
+  const [language, setLanguageState] = useState<Language>(sharedLanguage ?? getInitialLanguage())
   const [theme, setThemeState] = useState<ThemeMode>(sharedTheme ?? 'system')
   const [isLoaded, setIsLoaded] = useState(false)
 
